@@ -16,6 +16,15 @@ The in-launcher copy lives at `_launcher/mods/MOD_AUTHORING.en.md`.
 - [Appendix D: ZIP layout and import rules](/wiki/appendix-d-zip-layout-and-import-rules)
 - [Appendix E: how the loader is injected (the NODE_OPTIONS trap)](/wiki/appendix-e-how-the-loader-is-injected-the-node-options-trap)
 - [Appendix F: pre-release checklist](/wiki/appendix-f-pre-release-checklist)
+- [Appendix G: patching server source - the `__evejsMods.register` bus](/wiki/appendix-g-patching-server-source-the-evejsmods-register-bus)
+
+---
+
+
+> For **someone who wants to build a mod**: from zero to a mod that can be installed from the mod market, in **8 steps**.
+> You **never modify any server file** — mods are mounted through a loader.
+
+**What you need**: Windows 10+, an EveJS server (0.12.8 or newer), EvEJS Launcher 0.1.20+ and a GitHub account.
 
 ---
 
@@ -41,15 +50,12 @@ The in-launcher copy lives at `_launcher/mods/MOD_AUTHORING.en.md`.
 | --- | --- | --- | --- | --- |
 | 1 | Check your environment (version / mods folder) | Launcher | 2 min | ✅ |
 | 2 | Create your **author identity** and export `.eve-key` | Launcher | 2 min | ✅ |
-| 3 | Create a **GitHub token** (fine-grained) | GitHub web | 5 min | ✅ (needed to publish) |
+| 3 | Create a **GitHub token** (classic, tick public_repo) | GitHub web | 5 min | ✅ (needed to publish and submit) |
 | 4 | **Create the mod** (scaffold) | Launcher | 3 min | ✅ |
 | 5 | Write your logic (`loader.js`) | Editor | depends | ✅ |
 | 6 | Test locally (enable / read logs) | Launcher | 5 min | 🟩 Recommended |
-| 7 | **1) Generate and pack** | Launcher | 1 min | ✅ |
-| 8 | **2) Publish to my repo** | Launcher | 1 min | ✅ |
-| 9 | **3) Request listing** (one-off PR) | Launcher | 1 min | ✅ |
-| 10 | Publish an update (bump version -> repeat 7, 8) | Launcher | 1 min | 🟩 Recommended |
-
-> 🟦 **Once vs every release**: steps 1-4 are once. For a new version you only repeat **7 -> 8** (the step 9 PR is a one-time thing).
+| 7 | **Publish** (pack -> push to your repo -> open the review PR, one click) | Launcher | 1 min | ✅ |
+| 8 | Publish an update (bump the version -> click Publish again) | Launcher | 1 min | 🟩 Recommended |
+> 🟦 **Once vs every release**: steps 1-4 are once. After that every release is just **step 7** (packing, pushing to your repo and opening the review PR all happen in one click - see [Part 3](/wiki/part-3-publishing-to-the-market)).
 
 ---

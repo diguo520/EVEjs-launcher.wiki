@@ -1,85 +1,68 @@
 # Part 3: Publishing to the market
 
-> This is exactly the `1) 2) 3)` steps inside the launcher's **Submit mod** dialog.
+> **Publishing is one click**: the launcher re-signs, packs the ZIP, pushes it to your own repository (creating the repo, the Release and the upload if needed) and opens a version-review PR against the index repository, all in one go - you just watch the progress bar.
+> That PR is opened for **every** version: the market only moves to your new version once it is merged.
 
-## Step 7 ✅ 1) Generate and pack (fully offline)
+## Step 7 ✅ Publish (one click)
 
-Mod / Plugin -> **Submit mod**:
+Mod / Plugin -> **Publish mod** (the "Submit for review / Resubmit" button on a card in **Created by me** opens the same dialog):
 
-1. **Select mod**: the dropdown **only lists your own mods** (other people's mods never appear)
-2. Fill in the **changelog** (goes into the index and the PR)
-3. Confirm **category / tags** (pre-filled from the manifest)
-4. **Source / project URL** ⭕ (optional, e.g. `https://github.com/you/your-mod`)
-5. **GitHub Releases direct link** ⭕ leave empty (step 8 generates the correct one)
-6. Click **`1) Generate and pack`**
+1. **Select mod**: the dropdown **only lists mods you created yourself** (other people's mods never appear, so you cannot submit them by mistake)
+2. Fill in the **version** and the **changelog** (the changelog goes into the index and the PR)
+3. Confirm **category / tags**; **source / project URL** ⭕ optional (e.g. `https://github.com/you/your-mod`), **GitHub Releases direct link** ⭕ leave empty (the correct URL is generated during publish)
+4. Tick the three declarations (your own work / no malicious code / you read the rules and listing terms)
+5. Click **Publish**
 
-What this does (**offline, no token needed**):
+Publish stays disabled until the gates at the top of the dialog are green: **author name** ([step 2](/wiki/part-1-preparation-once)), **GitHub token** ([step 3](/wiki/part-1-preparation-once)), **30 minutes between two submissions of the same mod** and **60 seconds between two publishes**. A missing item is highlighted in yellow with a button that takes you there.
 
-```
-re-sign -> pack the ZIP -> compute SHA256 -> build the listing
-```
+### The four stages in the progress list
 
-Outputs:
+| Stage | What it does | Where it happens |
+| --- | --- | --- |
+| Pack the package locally | Re-sign -> pack the ZIP -> compute SHA256 -> build the listing | **On your machine only**: offline, no token needed |
+| Prepare your source repository | Creates a public repository if you do not have one | Your own GitHub |
+| Publish the Release and upload the package | Writes `evejs-mod.json` (the file the market reads) -> creates a Release (tag `v<version>`) -> uploads `<id>-<version>.zip` | Your own GitHub |
+| Open the version-review PR | Opens a PR against the index repository: the first one also adds `sources.json` (the listing registration), later ones only update `mods/<id>.json` | Index repository `diguo520/EVEjs-mods` |
+
+Outputs and ledger:
 
 | Output | Location |
 | --- | --- |
-| ZIP | `_launcher/temp/export-<id>-<version>.zip` |
+| ZIP | `_launcher/temp/export-<id>-<version>.zip` (the same file is uploaded to your Release) |
 | Submission ledger | `_launcher/data/my-submissions.json` |
-| Index shard (JSON) | Shown in the dialog, copyable |
 
-🟨 **Note**: after changing code, click **`1)`** again — editing invalidates the signature and the launcher re-signs it for you.
-
----
-
-## Step 8 ✅ 2) Publish to my repo
-
-1. **My repo** (optional): leave empty and the launcher creates `evejs-mod-<id>`, or fill `owner/repo`
-2. Click **`2) Publish to my repo`**
-3. Watch the **progress bar**:
-
-```
-Verify GitHub token -> Prepare repo -> Write evejs-mod.json -> Create Release -> Upload ZIP (slowest) -> Done
-   5%                 20%             40%                    60%             75%                      100%
-```
-
-It does four things for you (only touching **your own repository**, never the index repo):
-
-1. Creates a public repository if needed
-2. Writes `evejs-mod.json` (this is the file the market reads)
-3. Creates a Release with tag `v<version>`
-4. Uploads the ZIP named `<id>-<version>.zip`
+🟨 **Changed the code? Click Publish again**: any edit invalidates the signature, and the launcher re-signs, re-packs and pushes a new version for you.
 
 ### 🔧 Common errors at this step
 
 | Error | Cause | Fix |
 | --- | --- | --- |
-| 🟥 `403 Resource not accessible by personal access token` | Token lacks permissions | Add **Administration = Read and write** (to auto-create the repo) and **Contents = Read and write**; set Repository access to All repositories |
+| 🟥 `403 Resource not accessible by personal access token` | Token is fine-grained, or classic without public_repo | Switch to a classic token and tick **public_repo**; the index repository belongs to the maintainer and a fine-grained token cannot reach it. If you were added as a collaborator on the index repository: use a fine-grained token with `EVEjs-mods` + Contents / Pull requests = Read and write |
 | 🟥 `net::ERR_INVALID_ARGUMENT` | Old launcher ZIP upload bug | Upgrade to **0.1.20+** |
-| 🟥 `404` | Repository missing, or the token does not cover it | Check the owner/repo spelling; set Repository access to All repositories |
-| 🟥 `GitHub token not set` | Token never saved | Back to step 3.6 |
+| 🟥 `404` | Repository missing, or the token does not cover it | Check the owner/repo spelling; for submissions use a classic token (public_repo / repo) |
+| 🟥 `GitHub token not set` | Token never saved | [Back to step 3.5](/wiki/part-1-preparation-once) |
 
-🟩 **On success** the dialog shows the repository and Release URLs — open them and check the ZIP is there.
+🟩 **On success** the dialog shows the repository and Release URLs (open them to check the ZIP is there) and the card switches to **In review**.
+
+### Review and merge
+
+- The maintainer reviews your mod in the PR (manifest fields, category, ZIP location, version number, ...)
+- **Approved (merged)**: the index CI rebuilds immediately, the market moves to your version and every launcher can find it
+- **Rejected**: the maintainer replies in the PR and the card under **Created by me** turns red with the **rejection reason**
+
+🟨 **At least 30 minutes between two submissions of the same mod**: clicking again sooner would push a duplicate Release and refresh the same PR over and over; the dialog tells you how many minutes are left and keeps the button grey until then.
+
+🟦 After submitting, the launcher **checks the PR once more** to confirm it really opened and records its number and state in the ledger:
+the card in **Created by me** shows `In review / Merged / PR closed` (this state is re-checked at most every 30 minutes, so GitHub is not hammered).
 
 ---
 
-## Step 9 ✅ 3) Request listing (once in your life)
-
-Click **`3) Request listing`** -> the launcher opens a PR against the index repository (adding one line to `sources.json`).
-
-- The maintainer reviews your mod in the PR (manifest fields, category, ZIP location, ...)
-- **Approved**: after the merge CI aggregates your mod into the market within tens of minutes
-- **Rejected**: the maintainer replies in the PR, and the card in your launcher's **My mods** turns red with the **rejection reason**
-
-🟦 Afterwards, **new versions need no further PR**: you push to your own repository and the index refreshes (step 10).
-
----
-
-## Step 10 🟩 Publish an update (repeat 7 -> 8)
+## Step 8 🟩 Publish an update (bump the version -> click Publish again)
 
 1. Bump the version: edit `"version"` in `mods/<id>/evejs-launcher.mod.json` (e.g. `1.0.1`)
-   🟨 You can also regenerate through **Create mod** with the same id — but **never change the id**
-2. Mod / Plugin -> **Submit mod** -> pick your mod -> **`1) Generate and pack`**
-3. **`2) Publish to my repo`** (same repository, new tag `v1.0.1`, new ZIP `<id>-1.0.1.zip`)
+   🟨 You can also regenerate through **Create mod** with the same id - but **never change the id**
+2. Mod / Plugin -> **Publish mod** -> pick your mod -> fill in the version and changelog -> click **Publish**
+   (same repository, new tag `v1.0.1`, new ZIP `<id>-1.0.1.zip`; the same `release/<id>` branch refreshes that PR)
 
 🟨 **Why the version must increase**: the market compares versions to decide whether an update exists. Same version = nobody is notified.
 

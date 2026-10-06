@@ -4,7 +4,7 @@
 
 1. Open the launcher -> **Environment self-check**: Node.js / dependencies / client path and 6 more. Fix anything red first.
 2. Confirm your EveJS server root (the folder containing `server/` and `config/`). Launcher -> **Configuration centre** shows the path currently in use.
-3. Make sure the **`mods/` folder** exists. If not: Mod / Plugin -> **Create mods folder**.
+3. Make sure the **`mods/` folder** exists. If not: Mod / Plugin -> **Create mods/ automatically**.
 
 🟨 **Note**: the mod folder is always `<EveJS root>/mods/<mod id>/` — do **not** put mods anywhere else, and do not rename folders to non-ASCII names.
 
@@ -12,7 +12,7 @@
 
 ## Step 2 ✅ Create your author identity (this is "who you are")
 
-Mod / Plugin -> **Author identity** at the top:
+Mod / Plugin -> **Token settings** at the top (author identity and the GitHub token live in the same dialog):
 
 1. The Ed25519 key pair is **generated automatically** the first time you open it (there is no button)
 2. Change the **signature name** (the name people see, e.g. "Commander") -> click **Save name**
@@ -36,53 +36,55 @@ You get three things:
 
 ---
 
-## Step 3 ✅ Create a GitHub token (used when publishing)
+## Step 3 ✅ Create a GitHub token (needed to publish and to submit)
 
-Publishing means the launcher acts on **your own GitHub repository** on your behalf, so it needs a token. Six sub-steps:
+The launcher acts on GitHub for you: when **publishing** it writes files to your own repository, creates the Release and uploads the ZIP; when **requesting a listing** it must also fork the index repository `diguo520/EVEjs-mods` (owned by the maintainer) and open a PR. A single **classic token** covers both.
 
 ### 3.1 Open the right page 🟨
 
 ```
 GitHub top-right avatar -> Settings -> Developer settings at the very bottom of the left bar
-  -> Personal access tokens -> Fine-grained tokens -> Generate new token
+  -> Personal access tokens -> Tokens (classic) -> Generate new token (classic)
 ```
 
-🟥 **Do not use `Tokens (classic)`**: that page only has scopes like `repo` / `workflow` and **no** `Contents` / `Pull requests`.
+Follow the screenshot below (the numbers match the red circles on the page):
+
+![GitHub classic token page: (1) Tokens (classic) (2) Generate new token (classic) (3) Note (4) Expiration (5) tick repo](github-token-classic.png)
+
+| # | Where to click / what to fill in |
+| --- | --- |
+| 1 | **Tokens (classic)** in the left bar - not Fine-grained tokens above it |
+| 2 | **Generate new token** -> **Generate new token (classic)** |
+| 3 | **Note**: anything, e.g. `evejs-launcher` |
+| 4 | **Expiration**: 90 days is fine (regenerate when it expires) |
+| 5 | Under **Select scopes** tick **repo** (`public_repo` is one of its sub-items, so ticking repo covers it) |
+
+🟥 **Do not use a fine-grained token**: its Repository access can only include repositories you have access to, so it cannot include the maintainer-owned index repository `EVEjs-mods`; forking and opening a PR both need write permission on that repository, so a fine-grained token always fails the listing with `403 Resource not accessible by personal access token`.
 
 ### 3.2 Basic fields
 
 | Field | What to put |
 | --- | --- |
-| Token name | Anything, e.g. `evejs-launcher` |
+| Note | Anything, e.g. `evejs-launcher` |
 | Expiration | 90 days or custom (you regenerate it when it expires) |
-| Description | Optional |
 
-### 3.3 Resource owner and repository access
+### 3.3 Tick the scopes (the important bit) 🟨
 
-- **Resource owner**: your own account
-- **Repository access**: 🟩 **All repositories** (simplest; with selected repositories only, a newly created repo is not covered and you get 404)
+| Scope | Tick? | Purpose |
+| --- | --- | --- |
+| **public_repo** | 🟩 Required | Read/write public repositories: Releases, ZIP upload, fork and PR all need it |
+| **repo** | 🟨 Recommended | Includes public_repo; tick it if you also want the launcher to create repositories / manage private repos |
 
-### 3.4 Tick the permissions (the important bit) 🟨
+### 3.4 Generate and copy
 
-Scroll to **Permissions** -> expand **Repository permissions** (🟥 not Account permissions) and tick these four:
+Click **Generate token** -> copy the `ghp_...` string (🟨 it is shown **once only**).
 
-| Permission | Set to | Purpose | If you skip it |
-| --- | --- | --- | --- |
-| **Contents** | Read and write | Write `evejs-mod.json`, create the Release, upload the ZIP | 403 writing the listing / creating the Release |
-| **Pull requests** | Read and write | Open the listing PR in step 9 | 403 on Request listing |
-| **Administration** | Read and write | Let step 8 **create the repository** | `403 Resource not accessible` when creating the repo |
-| **Metadata** | Read-only | GitHub ticks it automatically | — |
+### 3.5 Paste it into the launcher
 
-> 🟦 If you prefer to create the repository manually, you can skip Administration — but create the repo on GitHub first and fill `owner/repo` into **My repo** in the launcher.
+Mod / Plugin -> **Token settings** -> GitHub token -> paste -> **Save** (stored encrypted on this machine; permissions are checked automatically after saving) -> done once the check passes.
 
-### 3.5 Generate and copy
+> 🟦 **Why classic?** The index repository belongs to the maintainer, and a fine-grained token cannot be granted write access to it. Only authors added as a **collaborator on the index repository** can use a fine-grained token: set Repository access to `EVEjs-mods` and enable **Contents = Read and write** and **Pull requests = Read and write**.
 
-Click **Generate token** -> copy the `github_pat_...` string (🟨 it is shown **once only**).
-
-### 3.6 Paste it into the launcher
-
-Mod / Plugin -> **Submit mod** -> GitHub token -> paste -> **Save** (stored encrypted on this machine) -> **Check** to confirm it works.
-
-🟨 **Note**: after changing token permissions or generating a new one, paste and save the new value again.
+🟨 **Note**: after changing scopes or regenerating the token, paste and save the new value again.
 
 ---
